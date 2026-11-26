@@ -9,5 +9,6 @@ react/dist/
 entrega/
 coverage/
 backend/target/
+backend/**/target/
 backend/data/
 backend/respaldos/

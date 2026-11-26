@@ -6,6 +6,7 @@ import org.springframework.security.core.userdetails.User;
 
 // Un número de versión permite cerrar sesiones viejas sin guardar la contraseña en ellas.
 public class CuentaAutenticada extends User {
+  private static final long serialVersionUID = 1L;
   public final int versionSesion;
   public CuentaAutenticada(Usuario usuario) {
     super(usuario.correo, usuario.contrasenaHash, usuario.activo, true, true, true,

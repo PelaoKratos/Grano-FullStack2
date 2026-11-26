@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
@@ -33,13 +34,14 @@ public class SeguridadConfig {
   }
 
   @Bean
-  SecurityFilterChain seguridad(HttpSecurity http, UsuarioRepository repositorio, ObjectMapper json) throws Exception {
+  SecurityFilterChain seguridad(HttpSecurity http, UsuarioRepository repositorio, ObjectMapper json, @Value("${grano.api:completa}") String api) throws Exception {
     http.cors(Customizer.withDefaults())
         // Conservamos CSRF. React obtiene el token desde /api/auth/csrf antes de escribir.
         .csrf(Customizer.withDefaults())
         .requestCache(cache -> cache.disable())
         .authorizeHttpRequests(reglas -> reglas
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+            .requestMatchers(peticion -> !rutaPropia(api, peticion.getServletPath())).denyAll()
             .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/**").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/mensajes").permitAll()
             .requestMatchers("/api/categorias", "/api/categorias/**", "/api/mensajes", "/api/mensajes/**").hasRole("admin")
@@ -54,8 +56,8 @@ public class SeguridadConfig {
             .anyRequest().denyAll())
         .exceptionHandling(errores -> errores
             .authenticationEntryPoint((peticion, respuesta, fallo) -> responder(respuesta, 401, "Inicia sesión nuevamente."))
-            .accessDeniedHandler((peticion, respuesta, fallo) -> responder(respuesta, 403, "No tienes permiso o la sesión de seguridad cambió. Vuelve a intentar.")))
-        .formLogin(login -> login.loginProcessingUrl("/api/auth/login")
+            .accessDeniedHandler((peticion, respuesta, fallo) -> responder(respuesta, 403, "No tienes permiso o la sesión de seguridad cambió. Vuelve a intentar.")));
+    if (api.equals("general") || api.equals("completa")) http.formLogin(login -> login.loginProcessingUrl("/api/auth/login")
             .usernameParameter("correo").passwordParameter("contrasena")
             .successHandler((peticion, respuesta, autenticacion) -> {
               respuesta.setContentType("application/json;charset=UTF-8");
@@ -63,10 +65,25 @@ public class SeguridadConfig {
             })
             .failureHandler((peticion, respuesta, fallo) -> responder(respuesta, 401, "Correo o contraseña incorrectos, o cuenta desactivada.")))
         .logout(salir -> salir.logoutUrl("/api/auth/logout")
-            .deleteCookies("JSESSIONID")
-            .logoutSuccessHandler((peticion, respuesta, autenticacion) -> respuesta.setStatus(204)))
-        .addFilterBefore(new FiltroCuentaActiva(repositorio), AuthorizationFilter.class);
+            .deleteCookies("JSESSIONID", "SESSION")
+            .logoutSuccessHandler((peticion, respuesta, autenticacion) -> respuesta.setStatus(204)));
+    http.addFilterBefore(new FiltroCuentaActiva(repositorio), AuthorizationFilter.class);
     return http.build();
+  }
+
+  static boolean rutaPropia(String api, String ruta) {
+    if (api.equals("completa") || ruta.startsWith("/swagger-ui/") || ruta.startsWith("/v3/api-docs") || ruta.equals("/error")) return true;
+    return switch (api) {
+      case "productos" -> recurso(ruta, "productos");
+      case "clientes" -> recurso(ruta, "usuarios");
+      case "pedidos" -> recurso(ruta, "pedidos");
+      case "general" -> recurso(ruta, "auth") || recurso(ruta, "categorias") || recurso(ruta, "mensajes");
+      default -> false;
+    };
+  }
+
+  static boolean recurso(String ruta, String nombre) {
+    return ruta.equals("/api/" + nombre) || ruta.startsWith("/api/" + nombre + "/");
   }
 
   static void responder(HttpServletResponse respuesta, int estado, String mensaje) throws IOException {

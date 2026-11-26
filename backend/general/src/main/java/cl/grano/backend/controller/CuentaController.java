@@ -41,15 +41,4 @@ public class CuentaController {
     }
   }
 
-  @GetMapping("/usuarios")
-  public List<Publico> listar() { return cuentas.listar(); }
-
-  @PostMapping("/usuarios")
-  @ResponseStatus(HttpStatus.CREATED)
-  public Publico crear(@Valid @RequestBody Registro datos) { return cuentas.registrar(datos, true); }
-
-  @PutMapping("/usuarios/{id}")
-  public Publico editar(@PathVariable String id, @Valid @RequestBody Edicion datos, Principal sesion) {
-    return cuentas.editar(id, datos, sesion.getName());
-  }
 }

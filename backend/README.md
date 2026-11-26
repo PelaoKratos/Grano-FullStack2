@@ -1,45 +1,38 @@
 # Backend de Grano: productos y cuentas
 
-La API usa Spring Boot y Java 17. Por defecto guarda los datos en H2; también se puede iniciar con PostgreSQL en Docker. React se conecta al catálogo, registro, inicio de sesión, perfil, compras y administración. Spring Security comprueba los permisos en el servidor.
+Grano está organizado en cuatro APIs Spring Boot: general (8080), productos (8081), clientes (8082) y pedidos (8083). Comparten PostgreSQL y la sesión de usuario.
 
 ## Iniciar en Windows
 
-Haz doble clic en `Iniciar Backend.cmd`, dentro de esta carpeta. Usa el JDK 17 de `C:\Program Files\Java\jdk-17` si está instalado allí; también respeta una configuración de `JAVA_HOME` en otros equipos. Requiere Maven en el PATH. La primera ejecución descarga las dependencias.
+El inicio actual se realiza desde `Iniciar Backend PostgreSQL.cmd`. Requiere Docker Desktop, Java 17 y Maven.
 
 ## Usar PostgreSQL con Docker
 
 Para recuperar los datos que ya estaban en H2, consulta la [guía de migración](../docs/MIGRACION_DATOS.md). Incluye simulación, revisión de conflictos y respaldos antes de aplicar.
 
-Abre Docker Desktop y espera a que indique que está iniciado. Si el backend H2 ya está abierto, detén esa ventana con `Ctrl+C` para liberar el puerto 8080. Después haz doble clic en `Iniciar Backend PostgreSQL.cmd`. El acceso levanta PostgreSQL, espera a que esté listo y arranca Spring Boot con el perfil `postgres`.
+Abre Docker Desktop y espera a que indique que está iniciado. Después haz doble clic en `Iniciar Backend PostgreSQL.cmd`. Compila y abre las cuatro APIs en ventanas separadas.
 
 También puedes hacerlo desde PowerShell, dentro de esta carpeta:
 
 ```powershell
 docker compose up -d --wait
-$env:SPRING_PROFILES_ACTIVE = "postgres"
-mvn spring-boot:run
+mvn -f pom.xml package
 ```
 
-La API seguirá disponible en `http://127.0.0.1:8080`. El contenedor guarda los datos en el volumen `grano-postgres-data`, así que cerrar Docker Desktop o el backend no borra los registros. Para volver a H2, detén el backend y ejecuta `Iniciar Backend.cmd`.
+La API seguirá disponible en `http://127.0.0.1:8080`. El contenedor guarda los datos en el volumen `grano-postgres-data`, así que cerrar Docker Desktop o el backend no borra los registros. Los datos de H2 se conservan como respaldo y no se borran al iniciar PostgreSQL.
 
 PostgreSQL parte con una base vacía. Las cuentas de demostración se crean al iniciar si todavía no existen, pero los productos, cuentas nuevas, pedidos y mensajes que quedaron en H2 no se copian. H2 y sus archivos siguen conservados. Las credenciales incluidas son solo para desarrollo local y el puerto de PostgreSQL queda accesible únicamente desde este equipo; cámbialas antes de usar la configuración fuera del PC.
 
-También se puede iniciar desde PowerShell, estando en la raíz del repositorio:
+Los puertos se asignan así:
 
-```powershell
-cd backend
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-mvn spring-boot:run
-```
+| Puerto | API | Rutas |
+|---|---|---|
+| 8080 | General | `/api/auth`, `/api/categorias`, `/api/mensajes` |
+| 8081 | Productos | `/api/productos` |
+| 8082 | Clientes | `/api/usuarios` |
+| 8083 | Pedidos | `/api/pedidos` |
 
-Deja la terminal abierta mientras lo usas. Para detenerlo, pulsa `Ctrl+C`.
-
-- API: <http://127.0.0.1:8080/api/productos>
-- Swagger: <http://127.0.0.1:8080/swagger-ui/index.html>
-- Descripción OpenAPI: <http://127.0.0.1:8080/v3/api-docs>
-
-El catálogo empieza vacío. Los productos del modo local anterior no se importan automáticamente. Las tres cuentas de prueba se crean al iniciar si todavía no existen; las cuentas y los productos se guardan en la base seleccionada: H2 por defecto o PostgreSQL al usar el perfil `postgres`.
+React mantiene las rutas que ya usa; Vite envía cada grupo al puerto correspondiente. Para cerrar cada API, usa `Ctrl+C` en su ventana.
 
 ## Cuentas, sesiones y permisos
 

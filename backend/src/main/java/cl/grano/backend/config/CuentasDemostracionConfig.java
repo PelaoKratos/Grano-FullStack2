@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 // Son las mismas cuentas de la práctica. Solo se crean si todavía no existen.
+@org.springframework.boot.autoconfigure.condition.ConditionalOnExpression("'${grano.api:general}' == 'general'")
 @Component
 @ConditionalOnProperty(name = "grano.cuentas-demo.enabled", havingValue = "true")
 public class CuentasDemostracionConfig implements CommandLineRunner {

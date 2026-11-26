@@ -12,6 +12,15 @@
   <groupId>cl.grano</groupId>
   <artifactId>grano-backend</artifactId>
   <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>comun</module>
+    <module>general</module>
+    <module>productos</module>
+    <module>clientes</module>
+    <module>pedidos</module>
+    <module>pruebas</module>
+  </modules>
   <name>Grano Backend</name>
   <description>API de productos para Grano Café</description>
   <properties>
@@ -60,12 +69,4 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-      </plugin>
-    </plugins>
-  </build>
 </project>
