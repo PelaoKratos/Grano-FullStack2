@@ -102,7 +102,7 @@ Los colores del informe permiten abrir un archivo y ubicar los casos pendientes.
 
 ## Qué sigue después
 
-`npm run check` ejecuta formato, cobertura, rutas y las dos compilaciones. `backend/Probar Backend.cmd` comprueba Java con H2 temporal, sin Docker. La [guía sin Docker](GUIA_SIN_DOCKER.md) explica cómo reproducir los recorridos manuales.
+`npm run check` ejecuta formato, cobertura, rutas y las dos compilaciones. `..\grano-backend\Probar Backend.cmd` comprueba Java con H2 temporal, sin Docker. La [guía sin Docker](GUIA_SIN_DOCKER.md) explica cómo reproducir los recorridos manuales.
 
 Los casos nuevos de conexión usan el reloj simulado de Jasmine para comprobar el tiempo máximo y la cancelación, sin esperar diez segundos reales. La carga por página se comprueba con datos iniciales, errores y actualizaciones. Dos flujos montan `App` completo con la API simulada: conservan el mismo campo y su texto mientras se actualiza el catálogo, y permiten recuperar una ficha tras un fallo inicial sin confundirlo con un producto inexistente.
 
@@ -112,7 +112,7 @@ La base de datos en AWS se implementará más adelante. El modo conectado usa H2
 
 ## Pruebas del backend
 
-Además del frontend, el backend tiene 57 casos de Java: 19 de productos, 15 de cuentas y seguridad, 12 de pedidos y 11 de categorías y contacto. Se ejecutan con `mvn verify` desde `backend/`, usando Java 17. JUnit, Mockito y MockMvc comprueban las reglas, permisos y transacciones con H2 temporal. El reporte de Karma sigue midiendo solo JavaScript y JSX. La [guía del backend](../backend/README.md) explica las rutas y cada capa.
+Además del frontend, el backend tiene 57 casos de Java: 19 de productos, 15 de cuentas y seguridad, 12 de pedidos y 11 de categorías y contacto. Se ejecutan con `mvn verify` desde `grano-backend/`, usando Java 17. JUnit, Mockito y MockMvc comprueban las reglas, permisos y transacciones con H2 temporal. El reporte de Karma sigue midiendo solo JavaScript y JSX. La [guía del backend](../../grano-backend/README.md) explica las rutas y cada capa.
 
 Los casos nuevos comprueban categorías equivalentes, creación y eliminación simultáneas sin productos huérfanos, actualización del catálogo y respeto de categorías eliminadas al reiniciar. En contacto se verifican validaciones, identidad de la sesión, bandeja privada y marcado por ID. Las pruebas de React comprueban esperas, reintentos, errores, cambios de sesión y la portada después de renombrar sus categorías principales.
 
