@@ -62,9 +62,17 @@ function enlacesAnteriores() {
   };
 }
 
+// Las rutas siguen iguales en React; Vite dirige cada recurso a su API.
+const proxy = {
+  "/api/productos": "http://127.0.0.1:8081",
+  "/api/usuarios": "http://127.0.0.1:8082",
+  "/api/pedidos": "http://127.0.0.1:8083",
+  "/api": "http://127.0.0.1:8080",
+};
+
 export default defineConfig({
   base: "./",
-  server: { proxy: { "/api": "http://127.0.0.1:8080" } },
-  preview: { proxy: { "/api": "http://127.0.0.1:8080" } },
+  server: { proxy },
+  preview: { proxy },
   plugins: [react(), enlacesAnteriores()],
 });
