@@ -168,6 +168,15 @@ textarea {
 .nav-link.active {
   font-weight: 650;
 }
+.nav-grano .enlace-venta {
+  border: 1px solid var(--verde);
+  border-radius: 4px;
+  padding: 10px 13px;
+  font-weight: 650;
+}
+.nav-grano .enlace-venta::after {
+  display: none;
+}
 .enlace-login {
   margin-left: 12px;
 }
@@ -582,9 +591,10 @@ textarea {
 }
 .pie-principal {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 60px;
-  padding-bottom: 48px;
+  grid-template-columns: 1.2fr 1fr 1.2fr 1.15fr;
+  gap: 32px;
+  align-items: start;
+  padding-bottom: 32px;
 }
 .pie .marca {
   color: var(--crema);
@@ -621,6 +631,34 @@ textarea {
 }
 .pie-enlaces a:hover {
   text-decoration: underline;
+}
+.redes-sociales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #d4ddc9;
+  font-size: 14px;
+}
+.boton-red-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #8b9c8f;
+  border-radius: 4px;
+  padding: 7px 10px;
+  background: transparent;
+  color: #d4ddc9;
+  font: inherit;
+}
+.boton-red-social:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+.boton-red-social svg {
+  width: 17px;
+  height: 17px;
 }
 .pie-enlaces svg {
   width: 16px;
@@ -1234,5 +1272,72 @@ body > main:not(.inicio-grano) > .encabezado > p:last-child {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Agrupamos enlaces y contacto para que el pie no forme una columna larga. */
+.pie {
+  padding-top: 42px;
+}
+.pie-principal .pie-marca > p {
+  max-width: 23ch;
+  margin: 18px 0;
+}
+.pie-enlaces h2 {
+  margin: 3px 0 16px;
+  font:
+    600 16px Karla,
+    sans-serif;
+  color: var(--crema);
+}
+.pie-enlaces ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pie-enlaces a {
+  max-width: none;
+  justify-content: flex-start;
+  line-height: 1.45;
+}
+.pie-contacto address {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-style: normal;
+}
+.pie-contacto .pie-horario {
+  margin: 12px 0 0 !important;
+  font-size: 14px !important;
+  line-height: 1.5;
+}
+.redes-sociales .boton-red-social {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .pie-principal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 40px;
+  }
+}
+@media (max-width: 640px) {
+  .pie-principal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .pie-principal > .pie-marca {
+    grid-column: 1 / -1;
+  }
+  .pie-contacto {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 1px solid #52695a;
+  }
+  .pie-enlaces a {
+    font-size: 14px;
   }
 }

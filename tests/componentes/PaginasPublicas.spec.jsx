@@ -1,9 +1,9 @@
 import { act } from "react";
 import { Routes, Route } from "react-router-dom";
-import Inicio from "../../src/components/Inicio.jsx";
-import Nosotros from "../../src/components/Nosotros.jsx";
-import Categorias from "../../src/components/Categorias.jsx";
-import { Blog, Articulo } from "../../src/components/Blog.jsx";
+import Inicio from "../../src/pages/Inicio.jsx";
+import Nosotros from "../../src/pages/Nosotros.jsx";
+import Categorias from "../../src/pages/Categorias.jsx";
+import { Blog, Articulo } from "../../src/pages/Blog.jsx";
 import { Header } from "../../src/components/Layout.jsx";
 import { productos } from "../../src/datos/productos.js";
 import { articulos } from "../../src/datos/articulos.js";

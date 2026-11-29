@@ -68,11 +68,11 @@ describe("Espera y cancelación de la API", () => {
     ).toBeRejectedWith(jasmine.objectContaining({ name: "AbortError" }));
   });
 
-  it("limpia el temporizador al responder y conserva las cookies", async () => {
+  it("limpia el temporizador al responder y no envía cookies", async () => {
     let signal;
     peticion.and.callFake(async (_, opciones) => {
       signal = opciones.signal;
-      expect(opciones.credentials).toBe("include");
+      expect(opciones.credentials).toBe("omit");
       return { status: 200, ok: true, json: async () => ["listo"] };
     });
     expect(await api("/productos")).toEqual(["listo"]);

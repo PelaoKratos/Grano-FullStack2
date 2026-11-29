@@ -1,13 +1,14 @@
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import AdminResumen from "./admin/AdminResumen.jsx";
-import AdminProductos from "./admin/AdminProductos.jsx";
-import AdminUsuarios from "./admin/AdminUsuarios.jsx";
-import AdminPedidos from "./admin/AdminPedidos.jsx";
-import AdminMensajes from "./admin/AdminMensajes.jsx";
-import AdminCategorias from "./admin/AdminCategorias.jsx";
-import AdminReportes from "./admin/AdminReportes.jsx";
+import AdminResumen from "../components/admin/AdminResumen.jsx";
+import AdminProductos from "../components/admin/AdminProductos.jsx";
+import AdminUsuarios from "../components/admin/AdminUsuarios.jsx";
+import AdminPedidos from "../components/admin/AdminPedidos.jsx";
+import AdminMensajes from "../components/admin/AdminMensajes.jsx";
+import AdminCategorias from "../components/admin/AdminCategorias.jsx";
+import AdminReportes from "../components/admin/AdminReportes.jsx";
+import StockVendedor from "../components/vendedor/StockVendedor.jsx";
 import Cuenta from "./Cuenta.jsx";
-import ResumenPedido from "./ResumenPedido.jsx";
+import ResumenPedido from "../components/ResumenPedido.jsx";
 import { useParams } from "react-router-dom";
 
 // Busca el pedido por el identificador de la URL para mostrar su comprobante en
@@ -30,6 +31,7 @@ function DetallePedidoAdmin({ pedidos }) {
 const secciones = [
   ["", "Resumen"],
   ["productos", "Productos"],
+  ["inventario", "Inventario"],
   ["pedidos", "Pedidos"],
   ["usuarios", "Usuarios"],
   ["mensajes", "Mensajes"],
@@ -50,9 +52,19 @@ export default function Administracion({ tienda }) {
             {nombre}
           </NavLink>
         ))}
+        <Link to="/vendedor/venta">Nueva venta presencial</Link>
       </nav>
       <Routes>
         <Route index element={<AdminResumen {...tienda} />} />
+        <Route
+          path="inventario"
+          element={
+            <StockVendedor
+              productos={tienda.productos}
+              onActualizarStock={tienda.actualizarStock}
+            />
+          }
+        />
         <Route
           path="productos"
           element={

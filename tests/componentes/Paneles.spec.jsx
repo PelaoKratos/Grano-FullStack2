@@ -2,7 +2,8 @@ import AdminPedidos from "../../src/components/admin/AdminPedidos.jsx";
 import AdminMensajes from "../../src/components/admin/AdminMensajes.jsx";
 import AdminResumen from "../../src/components/admin/AdminResumen.jsx";
 import AdminReportes from "../../src/components/admin/AdminReportes.jsx";
-import Vendedor from "../../src/components/Vendedor.jsx";
+import StockVendedor from "../../src/components/vendedor/StockVendedor.jsx";
+import PedidosVendedor from "../../src/components/vendedor/PedidosVendedor.jsx";
 import { crearVista } from "../ayudas/renderizar.jsx";
 
 describe("Información de pedidos y administración", () => {
@@ -29,7 +30,7 @@ describe("Información de pedidos y administración", () => {
     await vista.mostrar(
       <AdminPedidos pedidos={[pedido]} onCambiarEstado={cambiar} />,
     );
-    await vista.escribir("select", "Entregado");
+    await vista.escribir(`#estado-${pedido.id}`, "Entregado");
     expect(cambiar).toHaveBeenCalledOnceWith("GR-1", "Entregado");
     expect(vista.contenedor.textContent).toContain(
       "Café histórico × 2, Taza × 1",
@@ -108,17 +109,13 @@ describe("Información de pedidos y administración", () => {
     );
   });
 
-  it("el vendedor consulta stock y pedidos sin controles de edición", async () => {
-    await vista.mostrar(
-      <Vendedor
-        productos={[producto, { ...producto, id: "otro", stock: 5 }]}
-        pedidos={[pedido]}
-      />,
-    );
+  it("el vendedor consulta el inventario y sus pedidos en pantallas separadas", async () => {
+    await vista.mostrar(<StockVendedor productos={[producto]} />);
     expect(vista.contenedor.textContent).toContain("Stock crítico");
+    expect(vista.contenedor.querySelector("form")).toBeNull();
+    await vista.mostrar(<PedidosVendedor pedidos={[pedido]} />);
     expect(vista.contenedor.textContent).toContain("Café histórico × 2");
-    expect(vista.contenedor.querySelector("button")).toBeNull();
-    await vista.mostrar(<Vendedor productos={[]} pedidos={[]} />);
+    await vista.mostrar(<PedidosVendedor pedidos={[]} />);
     expect(vista.contenedor.textContent).toContain("Aún no hay pedidos");
   });
 });

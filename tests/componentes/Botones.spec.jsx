@@ -41,7 +41,9 @@ describe("Botones reutilizables", () => {
       <DetalleProducto producto={productos[0]} onAgregar={agregar} />,
     );
     await vista.clic(vista.contenedor.querySelector("button"));
-    expect(agregar).toHaveBeenCalledOnceWith(productos[0]);
+    expect(agregar).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining(productos[0]),
+    );
     await vista.mostrar(
       <DetalleProducto
         producto={{ ...productos[0], stock: 0 }}

@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from "react-router-dom";
-import ResumenPedido from "./ResumenPedido.jsx";
+import ResumenPedido from "../components/ResumenPedido.jsx";
 
 // Muestra el comprobante del comprador o el resumen temporal de un intento
 // fallido.

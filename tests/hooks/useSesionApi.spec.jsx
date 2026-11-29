@@ -28,6 +28,7 @@ describe("Sesión del servidor", () => {
   }
 
   beforeEach(() => {
+    sessionStorage.setItem("grano-token", "token-prueba");
     actual = null;
     usuarios = [admin, cliente];
     atender = (url, opciones = {}) => {
@@ -40,10 +41,9 @@ describe("Sesión del servidor", () => {
         );
       if (url.endsWith("/login")) {
         actual = usuarios.find(
-          (cuenta) =>
-            cuenta.correo === new URLSearchParams(opciones.body).get("correo"),
+          (cuenta) => cuenta.correo === JSON.parse(opciones.body).correo,
         );
-        return respuesta(actual);
+        return respuesta({ token: "token-prueba", usuario: actual });
       }
       if (url.endsWith("/logout")) {
         actual = null;
@@ -60,7 +60,12 @@ describe("Sesión del servidor", () => {
           rol: url.endsWith("/registro") ? "comprador" : datos.rol,
         };
         usuarios = [...usuarios, creado];
-        return respuesta(creado, 201);
+        return respuesta(
+          url.endsWith("/registro")
+            ? { token: "token-prueba", usuario: creado }
+            : creado,
+          201,
+        );
       }
       if (url.endsWith("/perfil")) {
         actual = { ...actual, ...JSON.parse(opciones.body) };
@@ -82,7 +87,7 @@ describe("Sesión del servidor", () => {
     peticion = spyOn(window, "fetch").and.callFake(atender);
   });
 
-  it("registra y abre la sesión nueva usando cookies y un token de seguridad", async () => {
+  it("registra y abre la sesión nueva usando un token JWT", async () => {
     await vista.mostrar(<Pantalla />);
     expect(sesion.usuario).toBeNull();
     expect(sesion.verificada).toBeTrue();
@@ -104,8 +109,8 @@ describe("Sesión del servidor", () => {
     const opciones = peticion.calls
       .allArgs()
       .find(([url]) => url.endsWith("/registro"))[1];
-    expect(opciones.credentials).toBe("include");
-    expect(opciones.headers["X-CSRF-TOKEN"]).toBe("csrf");
+    expect(opciones.credentials).toBe("omit");
+    expect(opciones.headers["Content-Type"]).toBe("application/json");
   });
 
   it("recupera la sesión administrativa y gestiona cuentas desde la API", async () => {
@@ -192,17 +197,14 @@ describe("Sesión del servidor", () => {
     expect(sesion.error).toContain("Sesión vencida");
   });
 
-  it("conserva la sesión si falla el cierre en el servidor", async () => {
+  it("cierra localmente quitando el token sin depender de una petición de red", async () => {
     actual = cliente;
     await vista.mostrar(<Pantalla />);
-    peticion.and.callFake((url, opciones) =>
-      url.endsWith("/logout")
-        ? respuesta({ mensaje: "Servidor no disponible" }, 503)
-        : atender(url, opciones),
-    );
-    await act(async () => expect(await sesion.cerrar()).toBeFalse());
-    expect(sesion.usuario.id).toBe(cliente.id);
-    expect(sesion.error).toBe("Servidor no disponible");
+    peticion.calls.reset();
+    await act(async () => expect(await sesion.cerrar()).toBeTrue());
+    expect(sesion.usuario).toBeNull();
+    expect(sessionStorage.getItem("grano-token")).toBeNull();
+    expect(peticion).not.toHaveBeenCalled();
   });
 
   it("cancela la lectura inicial al salir y no consulta si el modo API está apagado", async () => {

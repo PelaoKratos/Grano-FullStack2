@@ -1,3 +1,4 @@
+/* Ajustamos tamaños y espacios cuando la pantalla es más pequeña. */
 @media (max-width: 575px) {
   .navbar {
     justify-content: center;

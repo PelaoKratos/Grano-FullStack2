@@ -8,6 +8,7 @@ describe("Servicio de productos HTTP", () => {
     new Response(JSON.stringify(datos), { status });
 
   beforeEach(() => {
+    sessionStorage.setItem("grano-token", "token-prueba");
     peticion = spyOn(window, "fetch").and.callFake((url) =>
       url.endsWith("/auth/csrf")
         ? Promise.resolve(
@@ -24,8 +25,12 @@ describe("Servicio de productos HTTP", () => {
       { id: "servidor-1" },
     ]);
     expect(peticion).toHaveBeenCalledOnceWith(
-      "http://localhost:8080/api/productos",
-      { signal: jasmine.any(AbortSignal), credentials: "include" },
+      "http://localhost:8080/api/v1/productos",
+      {
+        signal: jasmine.any(AbortSignal),
+        credentials: "omit",
+        headers: { Authorization: "Bearer token-prueba" },
+      },
     );
   });
 
@@ -35,12 +40,12 @@ describe("Servicio de productos HTTP", () => {
     const resultado = await api.guardar({ nombre: "Café" });
     expect(resultado.id).toBe("nuevo-java");
     const [url, opciones] = peticion.calls.mostRecent().args;
-    expect(url).toBe("http://localhost:8080/api/productos");
+    expect(url).toBe("http://localhost:8080/api/v1/productos");
     expect(opciones.method).toBe("POST");
     expect(JSON.parse(opciones.body)).toEqual({ nombre: "Café" });
     expect(opciones.headers["Content-Type"]).toBe("application/json");
-    expect(opciones.headers["X-CSRF-TOKEN"]).toBe("token-de-prueba");
-    expect(opciones.credentials).toBe("include");
+    expect(opciones.headers.Authorization).toBe("Bearer token-prueba");
+    expect(opciones.credentials).toBe("omit");
   });
 
   it("edita con PUT y codifica el ID en la dirección", async () => {

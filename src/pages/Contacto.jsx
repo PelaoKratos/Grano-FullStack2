@@ -1,4 +1,4 @@
-import Boton from "./Boton.jsx";
+import Boton from "../components/Boton.jsx";
 import { useState } from "react";
 
 // Muestra el formulario de contacto y usa los datos de la sesión cuando están

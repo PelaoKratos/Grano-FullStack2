@@ -8,7 +8,11 @@ export default function PaginaProducto({ productos, onAgregar }) {
     (productoCatalogo) => productoCatalogo.id === id,
   );
   return producto ? (
-    <DetalleProducto producto={producto} onAgregar={onAgregar} />
+    <DetalleProducto
+      key={producto.id}
+      producto={producto}
+      onAgregar={onAgregar}
+    />
   ) : (
     <section>
       <h1>Este producto no está disponible.</h1>

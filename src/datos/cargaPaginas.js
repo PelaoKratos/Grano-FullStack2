@@ -2,18 +2,24 @@
 export function usaPedidos(ruta) {
   return (
     ["/cuenta", "/vendedor", "/admin", "/admin/"].includes(ruta) ||
-    ["/compra/", "/admin/pedidos", "/admin/reportes", "/admin/usuarios"].some(
-      (prefijo) => ruta.startsWith(prefijo),
-    )
+    [
+      "/vendedor/pedidos",
+      "/compra/",
+      "/admin/pedidos",
+      "/admin/reportes",
+      "/admin/usuarios",
+    ].some((prefijo) => ruta.startsWith(prefijo))
   );
 }
 
+// Esperamos mensajes solo en las pantallas que usan la bandeja.
 export function usaMensajes(ruta) {
   return (
     ["/admin", "/admin/"].includes(ruta) || ruta.startsWith("/admin/mensajes")
   );
 }
 
+// Esperamos los datos de esta página y revisamos si hubo errores.
 export function cargaPagina(tienda, ruta) {
   if (!tienda.usarApi) return "lista";
   const catalogo =
@@ -29,6 +35,9 @@ export function cargaPagina(tienda, ruta) {
       "/admin/",
     ].includes(ruta) ||
     [
+      "/vendedor/venta",
+      "/vendedor/stock",
+      "/admin/inventario",
       "/producto/",
       "/admin/productos",
       "/admin/categorias",
@@ -45,6 +54,7 @@ export function cargaPagina(tienda, ruta) {
       "/vendedor",
     ].includes(ruta) ||
     ruta.startsWith("/admin") ||
+    ruta.startsWith("/vendedor/") ||
     ruta.startsWith("/compra/");
   const recursos = [];
   if (catalogo) {

@@ -1,6 +1,6 @@
 import { crearVista } from "../ayudas/renderizar.jsx";
-import Catalogo from "../../src/components/Catalogo.jsx";
-import Contacto from "../../src/components/Contacto.jsx";
+import Catalogo from "../../src/pages/Catalogo.jsx";
+import Contacto from "../../src/pages/Contacto.jsx";
 import { productos } from "../../src/datos/productos.js";
 import { comprador } from "../ayudas/datos.js";
 

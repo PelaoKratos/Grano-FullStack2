@@ -1,6 +1,7 @@
 import Boton from "../Boton.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { codigoPedido } from "../../datos/formato.js";
 import { esTelefonoValido, AYUDA_TELEFONO } from "../../datos/telefono.js";
 
 // Permite gestionar cuentas, roles y activación, y consultar el historial de
@@ -150,7 +151,7 @@ function AdminUsuarios({ usuarios, pedidos = [], sesion, onCrear, onGuardar }) {
                       .map((pedido) => (
                         <li key={pedido.id}>
                           <Link to={`/admin/pedidos/${pedido.id}`}>
-                            {pedido.id}
+                            {codigoPedido(pedido.id)}
                           </Link>{" "}
                           · {pedido.estado}
                         </li>

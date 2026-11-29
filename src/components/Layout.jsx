@@ -71,6 +71,14 @@ export function Header({ path: rutaActual, sesion, cantidad, onCerrar }) {
                 {texto}
               </Link>
             ))}
+            {sesion && ["admin", "vendedor"].includes(sesion.rol) && (
+              <Link
+                className={`nav-link enlace-venta ${rutaActual.startsWith("/vendedor/venta") ? "active" : ""}`}
+                to="/vendedor/venta"
+              >
+                Realizar venta
+              </Link>
+            )}
             {sesion ? (
               <div className="cuenta-activa">
                 <Link
@@ -125,54 +133,74 @@ export function Header({ path: rutaActual, sesion, cantidad, onCerrar }) {
 // Muestra los enlaces de navegación y la información de marca del pie de
 // página.
 export function Footer() {
+  const tienda = [
+    ["/productos", "Nuestro café"],
+    ["/productos?categoria=packs", "Packs de Grano"],
+    ["/productos?categoria=metodos", "Métodos"],
+    ["/productos?categoria=accesorios", "Accesorios"],
+    ["/ofertas", "Ofertas"],
+  ];
+  const ayuda = [
+    ["/nosotros", "Conoce Grano"],
+    ["/guias", "Guías y preguntas frecuentes"],
+    ["/blog", "Historias del café"],
+    ["/acceso", "Tu cuenta"],
+    ["/contacto", "Escríbenos"],
+  ];
   return (
     <footer className="pie">
       <div className="container pie-principal">
-        <div>
+        <div className="pie-marca">
           <Link className="marca" to="/">
             grano<span className="marca-sub">CAFÉ &amp; RITUALES</span>
           </Link>
-          <p>
-            Una buena taza empieza
+          <p>Una buena taza empieza con una pausa.</p>
+          <div className="redes-sociales" aria-label="Redes sociales">
+            {["facebook", "instagram"].map((red) => (
+              <button
+                key={red}
+                type="button"
+                className="boton-red-social"
+                disabled
+                title={`${red === "facebook" ? "Facebook" : "Instagram"}: próximamente`}
+                aria-label={`${red === "facebook" ? "Facebook" : "Instagram"}, próximamente`}
+              >
+                <Icono tipo={red} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <nav className="pie-enlaces" aria-label="Tienda">
+          <h2>Tienda</h2>
+          <ul>
+            {tienda.map(([ruta, nombre]) => (
+              <li key={ruta}>
+                <Link to={ruta}>{nombre}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav className="pie-enlaces" aria-label="Ayuda e información">
+          <h2>Conoce Grano</h2>
+          <ul>
+            {ayuda.map(([ruta, nombre]) => (
+              <li key={ruta}>
+                <Link to={ruta}>{nombre}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="pie-enlaces pie-contacto">
+          <h2>Hablemos de café</h2>
+          <address>
+            <a href="mailto:contacto@grano.cl">contacto@grano.cl</a>
+            <a href="tel:+56912345678">+56 9 1234 5678</a>
+          </address>
+          <p className="pie-horario">
+            Lunes a viernes
             <br />
-            con una pausa.
+            9:00 a 18:00
           </p>
-        </div>
-        <div className="pie-enlaces">
-          <p>Encuentra tu ritual.</p>
-          <Link to="/productos">
-            Nuestro café <Icono />
-          </Link>
-          <Link to="/productos?categoria=metodos">
-            Métodos de preparación <Icono />
-          </Link>
-          <Link to="/productos?categoria=accesorios">
-            Accesorios <Icono />
-          </Link>
-        </div>
-        <div className="pie-enlaces">
-          <p>Hablemos de café.</p>
-          <Link to="/nosotros">
-            Conoce Grano <Icono />
-          </Link>
-          <Link to="/contacto">
-            Contacto <Icono />
-          </Link>
-          <Link to="/acceso">
-            Tu cuenta <Icono />
-          </Link>
-          <Link to="/blog">
-            Historias del café <Icono />
-          </Link>
-          <Link to="/categorias">
-            Categorías <Icono />
-          </Link>
-          <Link to="/ofertas">
-            Ofertas <Icono />
-          </Link>
-          <a href="mailto:contacto@grano.cl">contacto@grano.cl</a>
-          <a href="tel:+56912345678">+56 9 1234 5678</a>
-          <span>Lunes a viernes, 9:00–18:00</span>
         </div>
       </div>
       <div className="container pie-final">

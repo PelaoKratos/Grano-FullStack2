@@ -1,5 +1,5 @@
 import { crearVista } from "../ayudas/renderizar.jsx";
-import Ofertas from "../../src/components/Ofertas.jsx";
+import Ofertas from "../../src/pages/Ofertas.jsx";
 import { productos } from "../../src/datos/productos.js";
 
 describe("Productos en oferta", () => {

@@ -64,6 +64,10 @@ function enlacesAnteriores() {
 
 // Las rutas siguen iguales en React; Vite dirige cada recurso a su API.
 const proxy = {
+  "/api/v1/productos": "http://127.0.0.1:8081",
+  "/api/v1/usuarios": "http://127.0.0.1:8082",
+  "/api/v1/pedidos": "http://127.0.0.1:8083",
+  "/api/v1": "http://127.0.0.1:8080",
   "/api/productos": "http://127.0.0.1:8081",
   "/api/usuarios": "http://127.0.0.1:8082",
   "/api/pedidos": "http://127.0.0.1:8083",

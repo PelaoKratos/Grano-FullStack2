@@ -1,4 +1,4 @@
-import Cuenta from "../../src/components/Cuenta.jsx";
+import Cuenta from "../../src/pages/Cuenta.jsx";
 import CambiarContrasena from "../../src/pages/CambiarContrasena.jsx";
 import { crearVista } from "../ayudas/renderizar.jsx";
 

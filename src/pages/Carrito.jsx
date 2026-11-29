@@ -1,4 +1,4 @@
-import Boton from "./Boton.jsx";
+import Boton from "../components/Boton.jsx";
 import { Link } from "react-router-dom";
 import { totalCarrito } from "../datos/almacenamiento.js";
 // Muestra cantidades y total del carrito y controla si se puede avanzar según
@@ -9,6 +9,7 @@ export default function Carrito({
   mensajeCompra,
   onQuitar,
   onCantidad,
+  onFormato,
   onComprar,
   compraDisponible = true,
 }) {
@@ -35,6 +36,23 @@ export default function Carrito({
                   ${productoCatalogo.precio.toLocaleString("es-CL")} CLP ·{" "}
                   {productoCatalogo.stock} disponibles
                 </p>
+                {productoCatalogo.admiteMolienda && (
+                  <div className="my-2">
+                    <label htmlFor={`formato-${productoCatalogo.id}`}>
+                      Formato de estas unidades
+                    </label>
+                    <select
+                      id={`formato-${productoCatalogo.id}`}
+                      value={productoCatalogo.formato || "Grano"}
+                      onChange={(evento) =>
+                        onFormato(productoCatalogo.id, evento.target.value)
+                      }
+                    >
+                      <option>Grano</option>
+                      <option>Molido</option>
+                    </select>
+                  </div>
+                )}
                 <div
                   className="cantidad-carrito"
                   role="group"

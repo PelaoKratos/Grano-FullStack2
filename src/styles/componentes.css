@@ -1,3 +1,4 @@
+/* Ajustamos los componentes de Bootstrap con los colores de Grano. */
 .btn-success {
   --bs-btn-bg: #2d4938;
   --bs-btn-border-color: #2d4938;

@@ -1,6 +1,9 @@
-// Compartimos cookies, errores y el token de seguridad entre los servicios.
+// Comparte el token de acceso y los errores entre los servicios.
+const tokenActual = () => globalThis.sessionStorage?.getItem("grano-token");
+
 export function crearClienteApi(direccion, { tiempoEspera = 10000 } = {}) {
   const base = direccion.replace(/\/$/, "");
+  // Envía la petición y convierte fallos de conexión o HTTP en mensajes claros.
   async function enviar(ruta, opciones = {}) {
     const controlador = new AbortController();
     const cancelar = () => controlador.abort();
@@ -17,7 +20,13 @@ export function crearClienteApi(direccion, { tiempoEspera = 10000 } = {}) {
     try {
       respuesta = await fetch(base + ruta, {
         ...opciones,
-        credentials: "include",
+        credentials: "omit",
+        headers: {
+          ...opciones.headers,
+          ...(tokenActual()
+            ? { Authorization: `Bearer ${tokenActual()}` }
+            : {}),
+        },
         signal: controlador.signal,
       });
       if (respuesta.status !== 204) {
@@ -52,10 +61,8 @@ export function crearClienteApi(direccion, { tiempoEspera = 10000 } = {}) {
           .join(" "),
       );
       error.status = respuesta.status;
-      if (
-        error.status === 401 &&
-        !["/auth/login", "/auth/clave", "/auth/me"].includes(ruta)
-      ) {
+      if (error.status === 401 && tokenActual()) {
+        globalThis.sessionStorage?.removeItem("grano-token");
         window.dispatchEvent(new Event("grano-sesion-vencida"));
       }
       throw error;
@@ -64,15 +71,5 @@ export function crearClienteApi(direccion, { tiempoEspera = 10000 } = {}) {
       throw new Error("El backend devolvió una respuesta que no pudimos leer.");
     return datos;
   }
-  return async (ruta, opciones = {}) => {
-    if (opciones.method && opciones.method !== "GET") {
-      // Pedimos uno nuevo porque Spring lo cambia después de entrar o salir.
-      const csrf = await enviar("/auth/csrf");
-      opciones = {
-        ...opciones,
-        headers: { ...opciones.headers, [csrf.headerName]: csrf.token },
-      };
-    }
-    return enviar(ruta, opciones);
-  };
+  return enviar;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { crearCuentasApi } from "../servicios/cuentasApi.js";
 
-// La sesión viene del servidor; no usamos contraseñas del navegador para entrar.
+// Conserva la cuenta activa en memoria y el token de acceso por pestaña.
 export function useSesionApi(direccion) {
   const api = useMemo(
     () => (direccion ? crearCuentasApi(direccion) : null),
@@ -14,6 +14,7 @@ export function useSesionApi(direccion) {
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
 
+  // Cargamos la cuenta y consultamos usuarios solo si es administrador.
   async function actualizar(actual) {
     const lista =
       actual?.rol === "admin" ? await api.listar() : actual ? [actual] : [];
@@ -56,6 +57,7 @@ export function useSesionApi(direccion) {
     };
   }, [api, intento]);
 
+  // Mostramos el error de la petición sin perder la pantalla.
   async function intentar(accion) {
     setError("");
     try {
@@ -89,8 +91,7 @@ export function useSesionApi(direccion) {
       intentar(async () => {
         const creado = await (entrar ? api.registrar(datos) : api.crear(datos));
         if (entrar) {
-          const actual = await api.iniciar(datos.correo, datos.contrasena);
-          await actualizar(actual);
+          await actualizar(creado);
         } else setUsuarios((anteriores) => [...anteriores, creado]);
         return true;
       }),
@@ -111,8 +112,10 @@ export function useSesionApi(direccion) {
     clave: (correo, actual, nueva) =>
       intentar(async () => {
         await api.clave(correo, actual, nueva);
-        if (usuario?.correo === correo.trim().toLowerCase())
+        if (usuario?.correo === correo.trim().toLowerCase()) {
+          globalThis.sessionStorage?.removeItem("grano-token");
           await actualizar(null);
+        }
         return true;
       }),
   };

@@ -1,4 +1,4 @@
-import Cuenta from "../../src/components/Cuenta.jsx";
+import Cuenta from "../../src/pages/Cuenta.jsx";
 import { crearVista } from "../ayudas/renderizar.jsx";
 import { comprador } from "../ayudas/datos.js";
 

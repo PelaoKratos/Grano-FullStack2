@@ -1,9 +1,9 @@
-import Boton from "./Boton.jsx";
+import Boton from "../components/Boton.jsx";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { totalCarrito } from "../datos/almacenamiento.js";
 import { normalizarEntrega, validarEntrega } from "../datos/compra.js";
-import ResumenPedido from "./ResumenPedido.jsx";
+import ResumenPedido from "../components/ResumenPedido.jsx";
 
 // Prepara los datos de entrega con el perfil o el intento anterior y presenta
 // el pago de demostración.

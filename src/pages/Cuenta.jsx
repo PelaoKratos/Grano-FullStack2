@@ -1,6 +1,7 @@
-import Boton from "./Boton.jsx";
+import Boton from "../components/Boton.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { codigoPedido } from "../datos/formato.js";
 import { esTelefonoValido, AYUDA_TELEFONO } from "../datos/telefono.js";
 
 // Presenta los datos editables del perfil y, cuando corresponde, los pedidos
@@ -105,9 +106,14 @@ function Cuenta({ usuario, pedidos = [], onGuardar, mostrarHistorial = true }) {
             <ul className="lista-pedidos">
               {pedidos.map((pedido) => (
                 <li key={pedido.id}>
-                  {pedido.id} · {pedido.fecha} · {pedido.estado} · $
-                  {pedido.total.toLocaleString("es-CL")} CLP
-                  <br />
+                  <strong>{codigoPedido(pedido.id)}</strong>
+                  <p className="mb-1">
+                    Fecha: {pedido.fecha || "No disponible"} · Estado:{" "}
+                    {pedido.estado}
+                  </p>
+                  <p className="mb-1">
+                    Total: ${pedido.total.toLocaleString("es-CL")} CLP
+                  </p>
                   {pedido.productos
                     .map(
                       (producto) => `${producto.nombre} × ${producto.cantidad}`,

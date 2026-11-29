@@ -1,4 +1,4 @@
-import Carrito from "../../src/components/Carrito.jsx";
+import Carrito from "../../src/pages/Carrito.jsx";
 import { productos } from "../../src/datos/productos.js";
 import { crearVista } from "../ayudas/renderizar.jsx";
 

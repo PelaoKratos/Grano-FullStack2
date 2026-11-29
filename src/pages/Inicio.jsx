@@ -1,14 +1,16 @@
-import Boton from "./Boton.jsx";
-import BotonAgregar from "./BotonAgregar.jsx";
+import MasVendidos from "../components/MasVendidos.jsx";
+import Boton from "../components/Boton.jsx";
+import BotonAgregar from "../components/BotonAgregar.jsx";
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import Icono from "./Icono.jsx";
-import TarjetaProducto from "./TarjetaProducto.jsx";
+import Icono from "../components/Icono.jsx";
+import TarjetaProducto from "../components/TarjetaProducto.jsx";
 import fotografia from "../assets/ritual-grano.png";
 import { claveCategoria } from "../datos/categorias.js";
 // Muestra la portada y permite elegir un café del catálogo para añadirlo.
 export default function Inicio({
   productos,
+  sesion,
   onAgregar,
   categoriaCafe = "Café en grano",
   categoriaMetodos = "Métodos",
@@ -36,6 +38,11 @@ export default function Inicio({
             <Link className="enlace-flecha" to="/productos">
               Conoce nuestro café <Icono />
             </Link>
+            {sesion && ["admin", "vendedor"].includes(sesion.rol) && (
+              <Link className="btn btn-success mt-3" to="/vendedor/venta">
+                Realizar venta presencial
+              </Link>
+            )}
           </div>
         </div>
         <div className="mesa-cafe">
@@ -192,6 +199,25 @@ export default function Inicio({
           Hay una historia detrás de cada taza <Icono />
         </Link>
       </section>
+      {productos.some((producto) => producto.destacado) && (
+        <section className="container my-4">
+          <h2>Favoritos de Grano</h2>
+          <p>
+            Una selección de cafés y packs para descubrir tu próximo ritual.
+          </p>
+          <div className="row row-cols-1 row-cols-md-3 g-4">
+            {productos
+              .filter((producto) => producto.destacado)
+              .slice(0, 3)
+              .map((producto) => (
+                <div className="col" key={producto.id}>
+                  <TarjetaProducto producto={producto} onAgregar={onAgregar} />
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+      <MasVendidos productos={productos} onAgregar={onAgregar} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { act } from "react";
-import Contacto from "../../src/components/Contacto.jsx";
+import Contacto from "../../src/pages/Contacto.jsx";
 import AdminCategorias from "../../src/components/admin/AdminCategorias.jsx";
-import Inicio from "../../src/components/Inicio.jsx";
+import Inicio from "../../src/pages/Inicio.jsx";
 import { productos } from "../../src/datos/productos.js";
 import { crearVista } from "../ayudas/renderizar.jsx";
 

@@ -56,6 +56,14 @@ export function operar(estado, accion) {
       "Inicia sesión como administrador para realizar esta acción.",
     );
   }
+  if (
+    accion.tipo === "PRODUCTO_STOCK" &&
+    !["admin", "vendedor"].includes(usuario?.rol)
+  ) {
+    return respuestaConError(
+      "Solo administración o ventas pueden actualizar el stock.",
+    );
+  }
   switch (accion.tipo) {
     // Acceso, registro y mantenimiento de las cuentas.
     case "INICIAR": {
@@ -179,6 +187,20 @@ export function operar(estado, accion) {
       });
     }
     // El carrito usa el stock actual y nunca admite más unidades de las disponibles.
+    case "FORMATO": {
+      const producto = estado.productos.find((item) => item.id === accion.id);
+      if (
+        !producto?.admiteMolienda ||
+        !["Grano", "Molido"].includes(accion.formato)
+      ) {
+        return respuestaConError("Selecciona un formato válido.");
+      }
+      return respuestaCorrecta({
+        carrito: estado.carrito.map((item) =>
+          item.id === accion.id ? { ...item, formato: accion.formato } : item,
+        ),
+      });
+    }
     case "AGREGAR": {
       const productoCatalogo = estado.productos.find(
         (productoCatalogo) => productoCatalogo.id === accion.id,
@@ -198,10 +220,23 @@ export function operar(estado, accion) {
         carrito: linea
           ? estado.carrito.map((item) =>
               item.id === productoCatalogo.id
-                ? { ...item, cantidad: item.cantidad + 1 }
+                ? {
+                    ...item,
+                    cantidad: item.cantidad + 1,
+                    formato: accion.formato || item.formato,
+                  }
                 : item,
             )
-          : [...estado.carrito, { ...productoCatalogo, cantidad: 1 }],
+          : [
+              ...estado.carrito,
+              {
+                ...productoCatalogo,
+                cantidad: 1,
+                formato: productoCatalogo.admiteMolienda
+                  ? accion.formato || "Grano"
+                  : undefined,
+              },
+            ],
       });
     }
     // Ajusta la cantidad entre una unidad y el stock disponible.
@@ -286,6 +321,7 @@ export function operar(estado, accion) {
         nombre: producto.nombre,
         precio: producto.precio,
         cantidad: item.cantidad,
+        formato: item.formato,
       }));
       const pedido = {
         id: accion.idPedido,
@@ -335,28 +371,35 @@ export function operar(estado, accion) {
       const anterior = estado.productos.find(
         (productoCatalogo) => productoCatalogo.id === datos.id,
       );
+      if (!nombre) return respuestaConError("Escribe el nombre del producto.");
+      if (!Number.isFinite(precio) || precio <= 0)
+        return respuestaConError("Ingresa un precio mayor que cero.");
+      if (!esEnteroNoNegativo(stock) || !esEnteroNoNegativo(critico))
+        return respuestaConError(
+          "El stock y el aviso de stock deben ser números enteros desde cero.",
+        );
+      if (!obtenerCategorias(estado).includes(datos.categoria))
+        return respuestaConError(
+          "Selecciona una categoría vigente y actualiza el catálogo.",
+        );
+      if (!Number.isFinite(precioAnterior) || precioAnterior < 0)
+        return respuestaConError("Revisa el precio anterior.");
+      if (precioAnterior > 0 && precioAnterior <= precio)
+        return respuestaConError(
+          "El precio anterior debe ser mayor al precio actual. Si no hay oferta, déjalo vacío.",
+        );
+      if (!datos.descripcion.trim() || !datos.detalle.trim())
+        return respuestaConError(
+          "Completa la descripción corta y el detalle del producto.",
+        );
       if (
-        !nombre ||
-        !Number.isFinite(precio) ||
-        precio <= 0 ||
-        !esEnteroNoNegativo(stock) ||
-        !esEnteroNoNegativo(critico) ||
-        !obtenerCategorias(estado).includes(datos.categoria) ||
-        !Number.isFinite(precioAnterior) ||
-        precioAnterior < 0 ||
-        (precioAnterior > 0 && precioAnterior <= precio) ||
-        !datos.descripcion.trim() ||
-        !datos.detalle.trim() ||
         estado.productos.some(
           (productoCatalogo) =>
             productoCatalogo.id !== anterior?.id &&
             productoCatalogo.nombre.toLowerCase() === nombre.toLowerCase(),
         )
-      ) {
-        return respuestaConError(
-          "Revisa el nombre, precio, stock y descripción del producto.",
-        );
-      }
+      )
+        return respuestaConError("Ya existe un producto con ese nombre.");
       if (
         datos.imagen &&
         !/^data:image\/(png|jpeg|webp);base64,/.test(datos.imagen)
@@ -378,6 +421,12 @@ export function operar(estado, accion) {
         detalle: datos.detalle.trim(),
         precio,
         precioAnterior,
+        galeria: Array.isArray(datos.galeria)
+          ? datos.galeria.slice(0, 5)
+          : anterior?.galeria || [],
+        admiteMolienda:
+          datos.admiteMolienda ?? anterior?.admiteMolienda ?? false,
+        destacado: datos.destacado ?? anterior?.destacado ?? false,
         stock: Number(stock),
         critico: Number(critico),
         imagen: datos.imagen || anterior?.imagen || "",
@@ -392,6 +441,21 @@ export function operar(estado, accion) {
               productoCatalogo.id === anterior.id ? producto : productoCatalogo,
             )
           : [...estado.productos, producto],
+      });
+    }
+    case "PRODUCTO_STOCK": {
+      if (!esEnteroNoNegativo(accion.stock))
+        return respuestaConError(
+          "El stock debe ser un número entero desde cero.",
+        );
+      if (!estado.productos.some((producto) => producto.id === accion.id))
+        return respuestaConError("No encontramos ese producto en el catálogo.");
+      return respuestaCorrecta({
+        productos: estado.productos.map((producto) =>
+          producto.id === accion.id
+            ? { ...producto, stock: Number(accion.stock) }
+            : producto,
+        ),
       });
     }
     // Un cambio de nombre se aplica también a los productos de la categoría.

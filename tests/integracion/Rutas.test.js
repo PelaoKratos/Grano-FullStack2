@@ -65,11 +65,7 @@ test("la ruta dinámica identifica el producto y contempla productos ausentes", 
 });
 
 test("las rutas desconocidas y los segmentos extra muestran la página no encontrada", async () => {
-  for (const ruta of [
-    "/no-existe",
-    "/producto/etiopia/extra",
-    "/vendedor/extra",
-  ]) {
+  for (const ruta of ["/no-existe", "/producto/etiopia/extra"]) {
     assert.match(await pantalla(ruta), /No encontramos esta página/);
   }
 });
@@ -103,12 +99,12 @@ test("administración resuelve sus subrutas y marca la sección activa", async (
 test("cada rol accede a su panel y no puede entrar a los paneles ajenos", async () => {
   assert.match(await pantalla("/cuenta", "comprador"), /Mis datos/);
   assert.match(
-    await pantalla("/vendedor", "vendedor"),
-    /Disponibilidad de productos/,
+    await pantalla("/vendedor/stock", "vendedor"),
+    /Stock de productos/,
   );
   assert.match(
-    await pantalla("/vendedor", "admin"),
-    /Disponibilidad de productos/,
+    await pantalla("/vendedor/stock", "admin"),
+    /Stock de productos/,
   );
   for (const [ruta, rol] of [
     ["/admin/productos", "comprador"],
@@ -191,4 +187,17 @@ test("categorías, reportes y perfil administrativo conservan permisos y navegac
       /No tienes acceso/,
     );
   }
+});
+
+test("el vendedor abre venta, inventario y pedidos por separado", async () => {
+  for (const [ruta, titulo] of [
+    ["/vendedor/venta", "Nueva venta presencial"],
+    ["/vendedor/stock", "Stock de productos"],
+    ["/vendedor/pedidos", "Pedidos recibidos"],
+  ]) {
+    const html = await pantalla(ruta, "vendedor");
+    assert.match(html, new RegExp(titulo));
+    assert.match(html, /Funciones del vendedor/);
+  }
+  assert.match(await pantalla("/guias"), /Preguntas frecuentes/);
 });

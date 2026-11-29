@@ -1,5 +1,5 @@
 import { crearVista } from "../ayudas/renderizar.jsx";
-import Checkout from "../../src/components/Checkout.jsx";
+import Checkout from "../../src/pages/Checkout.jsx";
 import { act } from "react";
 import { comprador, carrito } from "../ayudas/datos.js";
 

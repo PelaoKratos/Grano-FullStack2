@@ -119,13 +119,15 @@ describe("Tienda conectada al backend", () => {
           { status: sesionServidor ? 200 : 401 },
         );
       if (url.endsWith("/auth/login")) {
-        const datos = new URLSearchParams(opciones.body);
+        const datos = JSON.parse(opciones.body);
         const cuenta = usuariosDemostracion.find(
-          (usuario) => usuario.correo === datos.get("correo"),
+          (usuario) => usuario.correo === datos.correo,
         );
         const { contrasena, ...publico } = cuenta;
         sesionServidor = { ...publico, id: cuenta.correo };
-        return respuestaJSON(JSON.stringify(sesionServidor));
+        return respuestaJSON(
+          JSON.stringify({ token: "token-prueba", usuario: sesionServidor }),
+        );
       }
       if (url.endsWith("/auth/logout")) {
         sesionServidor = null;

@@ -1,10 +1,10 @@
-import Boton from "./Boton.jsx";
+import Boton from "../components/Boton.jsx";
 import { Link } from "react-router-dom";
 import imagenRitual from "../assets/ritual-grano.png";
 import imagenTaza from "../assets/fotografia/taza.webp";
 import imagenColombia from "../assets/fotografia/colombia.webp";
 import { useState } from "react";
-import Icono from "./Icono.jsx";
+import Icono from "../components/Icono.jsx";
 
 // Presenta la historia de Grano y controla la imagen activa de la galería.
 function Nosotros() {

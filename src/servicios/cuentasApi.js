@@ -1,7 +1,11 @@
 import { crearClienteApi } from "./clienteApi.js";
 
+// Reunimos las peticiones de cuentas y guardamos el JWT por pestaña.
 export function crearCuentasApi(direccion) {
   const pedir = crearClienteApi(direccion);
+  const v1 = (ruta, opciones) => pedir(`/v1${ruta}`, opciones);
+  const guardarToken = (token) =>
+    globalThis.sessionStorage?.setItem("grano-token", token);
   const json = (ruta, datos, method = "POST") =>
     pedir(ruta, {
       method,
@@ -9,24 +13,38 @@ export function crearCuentasApi(direccion) {
       body: JSON.stringify(datos),
     });
   return {
-    actual: (signal) => pedir("/auth/me", { signal }),
+    actual: (signal) => v1("/auth/me", { signal }),
     iniciar: (correo, contrasena) =>
-      pedir("/auth/login", {
+      v1("/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           correo: correo.trim().toLowerCase(),
           contrasena,
-        }).toString(),
+        }),
+      }).then((respuesta) => {
+        guardarToken(respuesta.token);
+        return respuesta.usuario;
       }),
-    cerrar: () => pedir("/auth/logout", { method: "POST" }),
-    registrar: (usuario) => json("/auth/registro", usuario),
-    perfil: (usuario) => json("/auth/perfil", usuario, "PUT"),
+    cerrar: () => {
+      globalThis.sessionStorage?.removeItem("grano-token");
+      return Promise.resolve(null);
+    },
+    registrar: (usuario) =>
+      v1("/auth/registro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(usuario),
+      }).then((respuesta) => {
+        guardarToken(respuesta.token);
+        return respuesta.usuario;
+      }),
+    perfil: (usuario) => json("/v1/auth/perfil", usuario, "PUT"),
     clave: (correo, actual, nueva) =>
-      json("/auth/clave", { correo, actual, nueva }),
-    listar: () => pedir("/usuarios"),
-    crear: (usuario) => json("/usuarios", usuario),
+      json("/v1/auth/clave", { correo, actual, nueva }),
+    listar: () => pedir("/v1/usuarios"),
+    crear: (usuario) => json("/v1/usuarios", usuario),
     editar: (usuario) =>
-      json(`/usuarios/${encodeURIComponent(usuario.id)}`, usuario, "PUT"),
+      json(`/v1/usuarios/${encodeURIComponent(usuario.id)}`, usuario, "PUT"),
   };
 }

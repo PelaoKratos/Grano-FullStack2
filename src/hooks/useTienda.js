@@ -58,6 +58,7 @@ export function useTienda({
   const estadoActualRef = useRef(estado);
   const [error, setError] = useState("");
 
+  // Leemos los datos actuales y usamos los del servidor cuando está conectado.
   function leerEstado() {
     const guardado = cargarEstado(storage, apiUrl ? [] : productosIniciales);
     if (apiUrl && catalogo.disponible) {
@@ -202,6 +203,7 @@ export function useTienda({
 
   // Envía los datos del catálogo y proporciona un identificador para los
   // productos nuevos.
+  // Valida el producto y lo guarda en la API cuando el backend está activo.
   function guardarProducto(producto) {
     if (apiUrl) {
       // Usamos las mismas reglas del formulario antes de enviar. El ID final lo crea Java.
@@ -228,6 +230,7 @@ export function useTienda({
     });
   }
 
+  // Elimina un producto usando las mismas reglas y fuente del catálogo.
   function quitarProducto(id) {
     if (!apiUrl) return ejecutar({ tipo: "PRODUCTO_ELIMINAR", id });
     const respuesta = operar(leerEstado(), { tipo: "PRODUCTO_ELIMINAR", id });
@@ -239,6 +242,12 @@ export function useTienda({
     return catalogo.eliminar(id);
   }
 
+  // El admin y el vendedor pueden ajustar el inventario sin editar el producto.
+  function actualizarStock(id, stock) {
+    if (apiUrl) return catalogo.actualizarStock(id, stock);
+    return ejecutar({ tipo: "PRODUCTO_STOCK", id, stock });
+  }
+
   // Envía la compra a las reglas de la tienda con un identificador de pedido y
   // la fecha local.
   function comprar(entrega, resultadoPago = "aprobado") {
@@ -248,10 +257,14 @@ export function useTienda({
       entrega,
       resultadoPago,
       idPedido: `GR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-      fecha: new Date().toLocaleDateString("es-CL"),
+      fecha: new Date().toLocaleString("es-CL", {
+        dateStyle: "short",
+        timeStyle: "short",
+      }),
     });
   }
 
+  // Limpia el carrito solo después de que el backend confirme el pedido.
   async function comprarEnServidor(entrega, resultadoPago) {
     setError("");
     const correoComprador = cuentas.usuario?.correo;
@@ -275,11 +288,20 @@ export function useTienda({
     return pedido;
   }
 
+  // Registra la venta a nombre del cliente y vuelve a cargar el stock.
+  async function venderMostrador(datosVenta) {
+    const pedido = await pedidosApi.venderMostrador(datosVenta);
+    if (pedido) catalogo.recargar();
+    return pedido;
+  }
+
+  // Limpiamos el aviso anterior antes de pedir un cambio al servidor.
   function ejecutarApi(accion, ...datos) {
     setError("");
     return accion(...datos);
   }
 
+  // Comprobamos el rol y recargamos el catálogo si cambia la categoría.
   async function guardarCategoriaServidor(anterior, nombre) {
     setError("");
     if (cuentas.usuario?.rol !== "admin") {
@@ -291,6 +313,7 @@ export function useTienda({
     return guardada;
   }
 
+  // Pedimos eliminar la categoría desde una cuenta administradora.
   async function quitarCategoriaServidor(nombre) {
     setError("");
     if (cuentas.usuario?.rol !== "admin") {
@@ -357,10 +380,13 @@ export function useTienda({
     },
 
     // Acciones del carrito y la compra.
-    agregar: (producto) => ejecutar({ tipo: "AGREGAR", id: producto.id }),
+    agregar: (producto) =>
+      ejecutar({ tipo: "AGREGAR", id: producto.id, formato: producto.formato }),
+    cambiarFormato: (id, formato) => ejecutar({ tipo: "FORMATO", id, formato }),
     cambiarCantidad: (id, cambio) => ejecutar({ tipo: "CANTIDAD", id, cambio }),
     quitar: (id) => ejecutar({ tipo: "QUITAR", id }),
     comprar,
+    venderMostrador,
 
     // Acceso, registro y datos personales.
     iniciar: (correo, contrasena) =>
@@ -390,6 +416,7 @@ export function useTienda({
     guardarProducto,
     crearProducto: guardarProducto,
     quitarProducto,
+    actualizarStock,
     guardarUsuario: (usuario) =>
       apiUrl
         ? ejecutarApi(cuentas.editar, usuario)

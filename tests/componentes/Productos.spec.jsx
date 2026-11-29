@@ -1,6 +1,6 @@
 import { crearVista } from "../ayudas/renderizar.jsx";
 import TarjetaProducto from "../../src/components/TarjetaProducto.jsx";
-import Catalogo from "../../src/components/Catalogo.jsx";
+import Catalogo from "../../src/pages/Catalogo.jsx";
 import { productos } from "../../src/datos/productos.js";
 import { precioCLP } from "../../src/datos/formato.js";
 

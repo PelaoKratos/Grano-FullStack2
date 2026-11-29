@@ -1,15 +1,16 @@
 import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
-import Inicio from "../components/Inicio.jsx";
-import Catalogo from "../components/Catalogo.jsx";
-import Carrito from "../components/Carrito.jsx";
-import Contacto from "../components/Contacto.jsx";
-import Nosotros from "../components/Nosotros.jsx";
-import Checkout from "../components/Checkout.jsx";
-import ResultadoCompra from "../components/ResultadoCompra.jsx";
-import Categorias from "../components/Categorias.jsx";
-import Ofertas from "../components/Ofertas.jsx";
-import { Blog, Articulo } from "../components/Blog.jsx";
+import Guias from "../pages/Guias.jsx";
+import Inicio from "../pages/Inicio.jsx";
+import Catalogo from "../pages/Catalogo.jsx";
+import Carrito from "../pages/Carrito.jsx";
+import Contacto from "../pages/Contacto.jsx";
+import Nosotros from "../pages/Nosotros.jsx";
+import Checkout from "../pages/Checkout.jsx";
+import ResultadoCompra from "../pages/ResultadoCompra.jsx";
+import Categorias from "../pages/Categorias.jsx";
+import Ofertas from "../pages/Ofertas.jsx";
+import { Blog, Articulo } from "../pages/Blog.jsx";
 import RutaProtegida from "./RutaProtegida.jsx";
 import PaginaProducto from "../pages/Producto.jsx";
 import PaginaNoEncontrada from "../pages/NoEncontrada.jsx";
@@ -18,9 +19,9 @@ import PaginaNoEncontrada from "../pages/NoEncontrada.jsx";
 const Login = lazy(() => import("../pages/Login.jsx"));
 const Registro = lazy(() => import("../pages/Registro.jsx"));
 const CambiarContrasena = lazy(() => import("../pages/CambiarContrasena.jsx"));
-const Vendedor = lazy(() => import("../components/Vendedor.jsx"));
-const Cuenta = lazy(() => import("../components/Cuenta.jsx"));
-const Administracion = lazy(() => import("../components/Administracion.jsx"));
+const Vendedor = lazy(() => import("../pages/Vendedor.jsx"));
+const Cuenta = lazy(() => import("../pages/Cuenta.jsx"));
+const Administracion = lazy(() => import("../pages/Administracion.jsx"));
 
 // Cada ruta indica la pantalla que se abre y los datos que recibe.
 export default function RutasTienda({ tienda, acciones }) {
@@ -40,6 +41,7 @@ export default function RutasTienda({ tienda, acciones }) {
         element={
           <Inicio
             productos={tienda.productos}
+            sesion={tienda.sesion}
             onAgregar={agregarProducto}
             categoriaCafe={tienda.seccionesCatalogo?.cafe}
             categoriaMetodos={tienda.seccionesCatalogo?.metodos}
@@ -74,6 +76,7 @@ export default function RutasTienda({ tienda, acciones }) {
             mensajeCompra={mensajeCompra}
             onQuitar={tienda.quitar}
             onCantidad={tienda.cambiarCantidad}
+            onFormato={tienda.cambiarFormato}
             onComprar={realizarCompra}
           />
         }
@@ -168,7 +171,7 @@ export default function RutasTienda({ tienda, acciones }) {
         }
       />
       <Route
-        path="/vendedor"
+        path="/vendedor/*"
         element={
           <RutaProtegida sesion={tienda.sesion} roles={["vendedor", "admin"]}>
             <Vendedor
@@ -176,6 +179,10 @@ export default function RutasTienda({ tienda, acciones }) {
               pedidos={tienda.pedidos}
               onCambiarEstado={
                 tienda.usarApi ? tienda.cambiarEstadoPedido : undefined
+              }
+              onActualizarStock={tienda.actualizarStock}
+              onRealizarVenta={
+                tienda.usarApi ? tienda.venderMostrador : undefined
               }
             />
           </RutaProtegida>
@@ -185,6 +192,7 @@ export default function RutasTienda({ tienda, acciones }) {
         path="/contacto"
         element={<Contacto usuario={tienda.sesion} onEnviar={tienda.enviar} />}
       />
+      <Route path="/guias" element={<Guias />} />
       <Route path="/nosotros" element={<Nosotros />} />
       <Route path="*" element={<PaginaNoEncontrada />} />
     </Routes>

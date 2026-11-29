@@ -45,6 +45,7 @@ export function usePedidosApi(direccion, usuario) {
     return () => controlador.abort();
   }, [api, propietario, intento]);
 
+  // Agregamos el pedido confirmado sin repetir uno que ya estaba.
   function incorporar(pedido) {
     setDatos((anteriores) => ({
       propietario,
@@ -58,6 +59,7 @@ export function usePedidosApi(direccion, usuario) {
     }));
   }
 
+  // Enviamos el carrito y conservamos la solicitud para poder reintentar.
   async function comprar(carrito, entrega, resultadoPago) {
     if (ocupado.current) return false;
     ocupado.current = true;
@@ -76,7 +78,11 @@ export function usePedidosApi(direccion, usuario) {
       const problema = validarEntrega(entregaLimpia);
       if (problema) throw new Error(problema);
       const pedido = {
-        productos: carrito.map(({ id, cantidad }) => ({ id, cantidad })),
+        productos: carrito.map(({ id, cantidad, formato }) => ({
+          id,
+          cantidad,
+          formato,
+        })),
         entrega: entregaLimpia,
         resultadoPago,
       };
@@ -108,12 +114,37 @@ export function usePedidosApi(direccion, usuario) {
     }
   }
 
+  async function venderMostrador(datosVenta) {
+    if (ocupado.current) return false;
+    ocupado.current = true;
+    ultimoError.current = "";
+    setError("");
+    lectura.current?.abort();
+    setCargando(false);
+    try {
+      if (!["admin", "vendedor"].includes(usuario?.rol))
+        throw new Error(
+          "Inicia sesión como vendedor para registrar una venta.",
+        );
+      const pedido = await api.venderMostrador(datosVenta);
+      incorporar(pedido);
+      return pedido;
+    } catch (fallo) {
+      ultimoError.current = fallo.message;
+      setError(fallo.message);
+      return false;
+    } finally {
+      ocupado.current = false;
+    }
+  }
+
   return {
     pedidos: datos.propietario === propietario ? datos.pedidos : [],
     disponible: Boolean(propietario) && datos.propietario === propietario,
     cargando,
     error,
     comprar,
+    venderMostrador,
     errorCompra: () => ultimoError.current,
     confirmarCarrito: () => localStorage.removeItem(clavePendiente),
     recargar: () => {

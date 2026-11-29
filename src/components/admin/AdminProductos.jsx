@@ -36,6 +36,12 @@ function AdminProductos({
       precioAnterior: datos.get("precioAnterior"),
       stock: datos.get("stock"),
       critico: datos.get("critico"),
+      admiteMolienda: datos.get("admiteMolienda") === "on",
+      destacado: datos.get("destacado") === "on",
+      galeria: String(datos.get("galeria") || "")
+        .split("\n")
+        .map((url) => url.trim())
+        .filter(Boolean),
     };
 
     // Envía el producto con la imagen disponible y limpia el formulario si se
@@ -197,6 +203,31 @@ function AdminProductos({
             step="1"
             defaultValue={editado?.critico ?? 3}
             required
+          />
+          <label className="d-flex gap-2">
+            <input
+              type="checkbox"
+              name="admiteMolienda"
+              defaultChecked={editado?.admiteMolienda || false}
+            />
+            Permitir grano o molido
+          </label>
+          <label className="d-flex gap-2">
+            <input
+              type="checkbox"
+              name="destacado"
+              defaultChecked={editado?.destacado || false}
+            />
+            Mostrar en favoritos de Grano
+          </label>
+          <label htmlFor="producto-galeria">
+            Fotos adicionales (una URL por línea, máximo 5)
+          </label>
+          <textarea
+            id="producto-galeria"
+            name="galeria"
+            rows="3"
+            defaultValue={(editado?.galeria || []).join("\n")}
           />
           <label htmlFor="producto-imagen">Imagen del producto</label>
           <input

@@ -3,7 +3,7 @@ import { crearClienteApi } from "./clienteApi.js";
 // Dejamos las peticiones aquí para que los componentes no tengan código de fetch.
 export function crearProductosApi(direccion) {
   const cliente = crearClienteApi(direccion);
-  const pedir = (ruta, opciones) => cliente(`/productos${ruta}`, opciones);
+  const pedir = (ruta, opciones) => cliente(`/v1/productos${ruta}`, opciones);
 
   return {
     listar: (signal) => pedir("", { signal }),
@@ -15,6 +15,12 @@ export function crearProductosApi(direccion) {
         body: JSON.stringify(datos),
       });
     },
+    actualizarStock: (id, stock) =>
+      pedir(`/${encodeURIComponent(id)}/stock`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock }),
+      }),
     eliminar: (id) => pedir(`/${encodeURIComponent(id)}`, { method: "DELETE" }),
   };
 }

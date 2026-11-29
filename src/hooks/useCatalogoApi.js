@@ -73,6 +73,13 @@ export function useCatalogoApi(direccion) {
           guardado,
         ]);
       }),
+    actualizarStock: (id, stock) =>
+      cambiar(async () => {
+        const producto = await api.actualizarStock(id, stock);
+        setProductos((anteriores) =>
+          anteriores.map((item) => (item.id === producto.id ? producto : item)),
+        );
+      }),
     eliminar: (id) =>
       cambiar(async () => {
         await api.eliminar(id);

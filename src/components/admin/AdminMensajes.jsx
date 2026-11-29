@@ -5,6 +5,7 @@ import { useState } from "react";
 function AdminMensajes({ mensajes, onMarcar }) {
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState("");
+  // Marcamos el mensaje como leído y avisamos si no se pudo guardar.
   async function marcar(id) {
     if (guardando) return;
     setGuardando(true);
